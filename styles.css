@@ -1,4 +1,7 @@
-/* Modal sizing */
+/* =============================================================================
+   Modal sizing
+   ============================================================================= */
+
 .form-modal {
   width: min(600px, calc(100vw - 2 * var(--size-4-4)));
   max-width: 600px;
@@ -8,7 +11,10 @@
   padding-bottom: var(--size-4-2);
 }
 
-/* Section layout */
+/* =============================================================================
+   Section layout
+   ============================================================================= */
+
 .form-modal-content .form-section {
   margin-top: var(--size-4-4);
   padding-top: var(--size-4-2);
@@ -25,12 +31,18 @@
   padding-block: var(--size-4-2);
 }
 
-/* Full-width text inputs */
+/* =============================================================================
+   Full-width text inputs
+   ============================================================================= */
+
 .form-modal-content .form-full-width-input {
   width: 100%;
 }
 
-/* Checkbox groups */
+/* =============================================================================
+   Checkbox groups
+   ============================================================================= */
+
 .form-modal-content .form-option-group {
   margin-top: var(--size-4-3);
 }
@@ -76,7 +88,10 @@
   accent-color: var(--interactive-accent);
 }
 
-/* Action buttons */
+/* =============================================================================
+   Action buttons
+   ============================================================================= */
+
 .form-modal-content .form-modal-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -91,7 +106,161 @@
   min-height: var(--input-height);
 }
 
-/* Small screens */
+/* =============================================================================
+   Simple Planner Events settings
+   ============================================================================= */
+
+.setting-group.mod-simple-planner {
+  width: 100%;
+}
+
+/* -----------------------------------------------------------------------------
+   Search
+   ----------------------------------------------------------------------------- */
+
+.mod-simple-planner .setting-group-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-3);
+  width: 100%;
+}
+
+.mod-simple-planner .search-input-container {
+  position: relative;
+  width: 100%;
+}
+
+.mod-simple-planner .search-input-container input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.mod-simple-planner .search-input-clear-button {
+  position: absolute;
+  top: 50%;
+  right: var(--size-2-3);
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.mod-simple-planner .search-input-clear-button:hover {
+  opacity: 1;
+}
+
+/* -----------------------------------------------------------------------------
+   Calendar filter pills
+   ----------------------------------------------------------------------------- */
+
+.mod-simple-planner .setting-group-search-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-2-2);
+  width: 100%;
+}
+
+.mod-simple-planner .setting-group-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--size-2-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.mod-simple-planner .setting-group-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background-color: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.1s ease,
+    color 0.1s ease,
+    border-color 0.1s ease;
+}
+
+.mod-simple-planner .setting-group-filter:hover {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.mod-simple-planner .setting-group-filter.is-active {
+  background-color: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+/* -----------------------------------------------------------------------------
+   Add event button
+   ----------------------------------------------------------------------------- */
+
+.mod-simple-planner .setting-group-add {
+  display: flex;
+  justify-content: flex-end;
+  margin-block: var(--size-4-3);
+}
+
+.mod-simple-planner .setting-group-add button {
+  min-height: var(--input-height);
+}
+
+/* -----------------------------------------------------------------------------
+   Event list
+   ----------------------------------------------------------------------------- */
+
+.mod-simple-planner .setting-items {
+  width: 100%;
+}
+
+.mod-simple-planner .setting-items .setting-item {
+  width: 100%;
+}
+
+.mod-simple-planner .setting-items .setting-item-control {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+}
+
+.mod-simple-planner .setting-items .setting-item-control .clickable-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.mod-simple-planner .setting-items .setting-item-control .clickable-icon:hover {
+  color: var(--text-normal);
+}
+
+/* -----------------------------------------------------------------------------
+   Empty state
+   ----------------------------------------------------------------------------- */
+
+.mod-simple-planner .event-list-empty {
+  padding: var(--size-4-4);
+  color: var(--text-muted);
+  text-align: center;
+  font-size: var(--font-ui-small);
+}
+
+/* =============================================================================
+   Small screens
+   ============================================================================= */
+
 @media (max-width: 480px) {
   .form-modal {
     width: calc(100vw - var(--size-4-4));
@@ -104,5 +273,68 @@
 
   .form-modal-content .form-checkbox-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr));
+  }
+
+  .mod-simple-planner .setting-group-search-control {
+    align-items: flex-start;
+  }
+
+  .mod-simple-planner .setting-group-filters {
+    gap: var(--size-2-1);
+  }
+
+  .mod-simple-planner .setting-group-filter {
+    padding-inline: 9px;
+    font-size: var(--font-ui-smaller);
+  }
+
+  .mod-simple-planner .setting-items .setting-item {
+    align-items: flex-start;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   Fix search input overflow
+   ----------------------------------------------------------------------------- */
+
+.mod-simple-planner,
+.mod-simple-planner .setting-group-search,
+.mod-simple-planner .search-input-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.mod-simple-planner .search-input-container {
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.mod-simple-planner .search-input-container input {
+  display: block;
+  width: 95%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* Prevent flex children from forcing horizontal overflow */
+.mod-simple-planner .setting-group-search-control,
+.mod-simple-planner .setting-group-filters {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Additional mobile protection */
+@media (max-width: 480px) {
+  .mod-simple-planner {
+    overflow-x: hidden;
+  }
+
+  .mod-simple-planner .search-input-container input {
+    width: 90%;
   }
 }

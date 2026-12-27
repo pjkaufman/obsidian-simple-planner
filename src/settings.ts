@@ -1,8 +1,11 @@
+
 import {
   App,
   PluginSettingTab,
+  Setting,
   SettingDefinitionItem,
   SettingDefinitionPage,
+  SettingPage,
 } from 'obsidian';
 
 import SimplePlanner from './main';
@@ -23,6 +26,12 @@ export class SimplePlannerSettingTab extends PluginSettingTab {
   plugin: SimplePlanner;
 
   eventSearchTerm = '';
+
+  // null means all calendars.
+  // Otherwise, this contains the selected calendar's array index.
+  selectedCalendar: number | null = null;
+
+  eventPage?: EventSettingsPage;
 
   constructor(app: App, plugin: SimplePlanner) {
     super(app, plugin);
@@ -88,18 +97,28 @@ function createCalendarSettingsPage(
 
         onDelete: async (index: number) => {
           calendars.splice(index, 1);
+
+          // Keep the selected calendar index valid.
+          if (settingsTab.selectedCalendar === index) {
+            settingsTab.selectedCalendar = null;
+          } else if (
+            settingsTab.selectedCalendar !== null &&
+            settingsTab.selectedCalendar > index
+          ) {
+            settingsTab.selectedCalendar--;
+          }
+
           await plugin.saveSettings();
           settingsTab.update();
         },
 
-        items: calendars.map((calendar) => ({
-          name: calendar.name || 'Unnamed calendar',
+        items: calendars.map((calendar, index) => ({
+          name: `calendar-${index}`,
           searchable: false,
 
           render: (setting) => {
             setting.setName(calendar.name || 'Unnamed calendar');
 
-            // Display the calendar name in its assigned color.
             setting.nameEl.style.color = calendar.color;
 
             setting.addExtraButton((button) =>
@@ -107,15 +126,16 @@ function createCalendarSettingsPage(
                 .setIcon('lucide-pencil')
                 .setTooltip('Edit calendar')
                 .onClick(() => {
-                  const index = calendars.indexOf(calendar);
-                  if (index === -1) return;
+                  const calendarIndex = calendars.indexOf(calendar);
+                  if (calendarIndex === -1) return;
 
                   new AddEditCalendarModal(
                     plugin.app,
                     'Edit calendar',
                     calendar,
                     async (result) => {
-                      calendars[index] = result;
+                      calendars[calendarIndex] = result;
+
                       await plugin.saveSettings();
                       settingsTab.update();
                     },
@@ -130,61 +150,334 @@ function createCalendarSettingsPage(
 }
 
 // -----------------------------------------------------------------------------
-// Event settings
+// Event settings page definition
 // -----------------------------------------------------------------------------
 
 function createEventSettingsPage(
   plugin: SimplePlanner,
   settingsTab: SimplePlannerSettingTab,
 ): SettingDefinitionPage {
-  const events = plugin.settings.events;
-
   return {
     type: 'page',
     name: 'Events',
     desc: 'Manage recurring events used by Simple Planner.',
-    items: [
-      {
-        type: 'list',
-        emptyState: 'No events have been created yet.',
-        addItem: {
-          name: 'Add event',
-          action: () => openEventModal(plugin, settingsTab),
-        },
-        onDelete: async (index: number) => {
-          events.splice(index, 1);
-          await plugin.saveSettings();
-          settingsTab.update();
-        },
-        items: events.map((event) => ({
-          name: event.name || 'Unnamed event',
-          searchable: false,
-          render: (setting) => {
-            const calendarName = event.calendar?.trim() ?
-              ` (${event.calendar.replaceAll('|', ' ')})` :
-              '';
 
-            setting.setName(
-              `${event.name || 'Unnamed event'}${calendarName}`,
-            );
+    page: () => {
+      const page = new EventSettingsPage(plugin, settingsTab);
 
-            setting.setDesc(getEventDescription(event));
+      settingsTab.eventPage = page;
 
-            setting.addExtraButton((button) =>
-              button
-                .setIcon('lucide-pencil')
-                .setTooltip('Edit event')
-                .onClick(() => openEventModal(
-                  plugin,
-                  settingsTab,
-                  event,
-                )),
-            );
-          },
-        })),
-      },
-    ],
+      return page;
+    },
   };
+}
+
+// -----------------------------------------------------------------------------
+// Event settings page
+// -----------------------------------------------------------------------------
+
+class EventSettingsPage extends SettingPage {
+  constructor(
+    private plugin: SimplePlanner,
+    private settingsTab: SimplePlannerSettingTab,
+  ) {
+    super();
+
+    this.title = 'Events';
+  }
+
+  display(): void {
+    const { containerEl } = this;
+
+    containerEl.empty();
+
+    // -------------------------------------------------------------------------
+    // Main settings group
+    // -------------------------------------------------------------------------
+
+    const group = containerEl.createDiv({
+      cls: 'setting-group mod-list mod-simple-planner',
+    });
+
+    // -------------------------------------------------------------------------
+    // Search
+    // -------------------------------------------------------------------------
+
+    const searchSection = group.createDiv({
+      cls: 'setting-group-search',
+    });
+
+    const searchContainer = searchSection.createDiv({
+      cls: 'search-input-container',
+    });
+
+    const searchInput = searchContainer.createEl('input', {
+      type: 'search',
+      placeholder: 'Filter...',
+      attr: {
+        autocapitalize: 'off',
+        autocorrect: 'off',
+        spellcheck: 'false',
+        enterkeyhint: 'search',
+      },
+    });
+
+    searchInput.value = this.settingsTab.eventSearchTerm;
+
+    // Clear search button.
+    const clearButton = searchContainer.createDiv({
+      cls: 'search-input-clear-button',
+    });
+
+    clearButton.setAttribute('aria-label', 'Clear search');
+
+    clearButton.addEventListener('click', () => {
+      searchInput.value = '';
+      searchInput.dispatchEvent(new Event('input'));
+      searchInput.focus();
+    });
+
+    // -------------------------------------------------------------------------
+    // Calendar filter pills
+    // -------------------------------------------------------------------------
+
+    const controlSection = searchSection.createDiv({
+      cls: 'setting-group-search-control',
+    });
+
+    const filters = controlSection.createDiv({
+      cls: 'setting-group-filters',
+    });
+
+    const filterButtons: {
+      calendarIndex: number | null;
+      element: HTMLElement;
+    }[] = [];
+
+    const updateFilterButtons = () => {
+      for (const filter of filterButtons) {
+        filter.element.toggleClass(
+          'is-active',
+          filter.calendarIndex === this.settingsTab.selectedCalendar,
+        );
+      }
+    };
+
+    const createFilter = (
+      name: string,
+      calendarIndex: number | null,
+    ) => {
+      const button = filters.createDiv({
+        cls: 'setting-group-filter',
+        text: name,
+      });
+
+      button.setAttribute('tabindex', '0');
+      button.setAttribute('role', 'button');
+
+      filterButtons.push({
+        calendarIndex,
+        element: button,
+      });
+
+      const selectFilter = () => {
+        this.settingsTab.selectedCalendar = calendarIndex;
+
+        updateFilterButtons();
+        renderEvents();
+      };
+
+      button.addEventListener('click', selectFilter);
+
+      button.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectFilter();
+        }
+      });
+    };
+
+    createFilter('All', null);
+
+    this.plugin.settings.calendars.forEach((calendar, index) => {
+      createFilter(
+        calendar.name || 'Unnamed calendar',
+        index,
+      );
+    });
+
+    updateFilterButtons();
+
+    // -------------------------------------------------------------------------
+    // Add event button
+    // -------------------------------------------------------------------------
+
+    const addEventContainer = group.createDiv({
+      cls: 'setting-group-add',
+    });
+
+    const addButton = addEventContainer.createEl('button', {
+      cls: 'mod-cta',
+      text: 'Add event',
+    });
+
+    addButton.addEventListener('click', () => {
+      openEventModal(this.plugin, this.settingsTab);
+    });
+
+    // -------------------------------------------------------------------------
+    // Event list
+    // -------------------------------------------------------------------------
+
+    const eventItems = group.createDiv({
+      cls: 'setting-items',
+    });
+
+    const emptyState = eventItems.createDiv({
+      cls: 'event-list-empty',
+    });
+
+    // -------------------------------------------------------------------------
+    // Render events
+    // -------------------------------------------------------------------------
+
+    const renderEvents = () => {
+      // Remove existing event rows, preserving the empty state.
+      eventItems.querySelectorAll('.event-list-item').forEach((item) => {
+        item.remove();
+      });
+
+      const searchTerm = searchInput.value.trim().toLowerCase();
+
+      this.settingsTab.eventSearchTerm = searchInput.value;
+
+      const filteredEvents = this.plugin.settings.events
+        .map((event, originalIndex) => ({
+          event,
+          originalIndex,
+        }))
+        .filter(({ event }) => {
+          // Calendar filtering.
+          const selectedIndex = this.settingsTab.selectedCalendar;
+
+          const matchesCalendar =
+            selectedIndex === null ||
+            event.calendar ===
+            this.plugin.settings.calendars[selectedIndex]?.name;
+
+          if (!matchesCalendar) {
+            return false;
+          }
+
+          // Case-insensitive name and description search.
+          const name = (event.name ?? '').toLowerCase();
+          const description = (event.description ?? '').toLowerCase();
+
+          const matchesSearch =
+            searchTerm === '' ||
+            name.includes(searchTerm) ||
+            description.includes(searchTerm);
+
+          return matchesSearch;
+        });
+
+      if (filteredEvents.length === 0) {
+        emptyState.setText(
+          this.plugin.settings.events.length === 0 ?
+            'No events have been created yet.' :
+            'No events match your filters.',
+        );
+
+        emptyState.style.display = '';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      for (const { event, originalIndex } of filteredEvents) {
+        const calendarName = event.calendar?.trim() ?
+          ` (${event.calendar.replaceAll('|', ' ')})` :
+          '';
+
+        const item = eventItems.createDiv({
+          cls: 'setting-item event-list-item',
+          attr: {
+            tabindex: '-1',
+          },
+        });
+
+        const info = item.createDiv({
+          cls: 'setting-item-info',
+        });
+
+        info.createDiv({
+          cls: 'setting-item-name',
+          text: `${event.name || 'Unnamed event'}${calendarName}`,
+        });
+
+        info.createDiv({
+          cls: 'setting-item-description',
+          text: getEventDescription(event),
+        });
+
+        const controls = item.createDiv({
+          cls: 'setting-item-control',
+        });
+
+        // Edit event.
+        const editButton = controls.createDiv({
+          cls: 'clickable-icon',
+        });
+
+        editButton.setAttribute('aria-label', 'Edit event');
+
+        const editIcon = editButton.createSpan();
+        editIcon.addClass('svg-icon');
+
+        editButton.addEventListener('click', () => {
+          openEventModal(
+            this.plugin,
+            this.settingsTab,
+            event,
+          );
+        });
+
+        // Delete event.
+        const deleteButton = controls.createDiv({
+          cls: 'clickable-icon',
+        });
+
+        deleteButton.setAttribute('aria-label', 'Delete event');
+
+        deleteButton.addEventListener('click', async () => {
+          const currentIndex = this.plugin.settings.events.indexOf(event);
+
+          if (currentIndex === -1) return;
+
+          this.plugin.settings.events.splice(currentIndex, 1);
+
+          await this.plugin.saveSettings();
+
+          renderEvents();
+        });
+
+        // Use Obsidian's icon renderer.
+        const { setIcon } = require('obsidian');
+
+        setIcon(editIcon, 'lucide-pencil');
+        setIcon(deleteButton, 'lucide-trash-2');
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // Search handler
+    // -------------------------------------------------------------------------
+
+    searchInput.addEventListener('input', renderEvents);
+
+    // Initial render.
+    renderEvents();
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -232,7 +525,8 @@ function openEventModal(
       }
 
       await plugin.saveSettings();
-      settingsTab.update();
+
+      settingsTab.eventPage?.display();
     },
   ).open();
 }
