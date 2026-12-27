@@ -1,53 +1,53 @@
 /* Modal sizing */
-.add-edit-event-modal {
+.form-modal {
   width: min(600px, calc(100vw - 2 * var(--size-4-4)));
   max-width: 600px;
 }
 
-.add-edit-event-content {
+.form-modal-content {
   padding-bottom: var(--size-4-2);
 }
 
 /* Section layout */
-.add-edit-event-content .event-form-section {
+.form-modal-content .form-section {
   margin-top: var(--size-4-4);
   padding-top: var(--size-4-2);
   border-top: var(--border-width) solid var(--background-modifier-border);
 }
 
-.add-edit-event-content .event-form-section>h3 {
+.form-modal-content .form-section>h3 {
   margin-bottom: var(--size-4-2);
   color: var(--text-normal);
 }
 
-.add-edit-event-content .event-form-section>.setting-item {
+.form-modal-content .form-section>.setting-item {
   border-top: none;
   padding-block: var(--size-4-2);
 }
 
 /* Full-width text inputs */
-.add-edit-event-content .event-full-width-input {
+.form-modal-content .form-full-width-input {
   width: 100%;
 }
 
 /* Checkbox groups */
-.add-edit-event-content .event-option-group {
+.form-modal-content .form-option-group {
   margin-top: var(--size-4-3);
 }
 
-.add-edit-event-content .event-option-group h4 {
+.form-modal-content .form-option-group h4 {
   margin-bottom: var(--size-4-2);
   font-size: var(--font-ui-medium);
   font-weight: var(--font-semibold);
 }
 
-.add-edit-event-content .event-checkbox-grid {
+.form-modal-content .form-checkbox-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
   gap: var(--size-2-2);
 }
 
-.add-edit-event-content .event-checkbox-option {
+.form-modal-content .form-checkbox-option {
   display: flex;
   align-items: center;
   gap: var(--size-2-2);
@@ -61,23 +61,23 @@
   user-select: none;
 }
 
-.add-edit-event-content .event-checkbox-option:hover {
+.form-modal-content .form-checkbox-option:hover {
   background-color: var(--background-modifier-hover);
 }
 
-.add-edit-event-content .event-checkbox-option:has(input:checked) {
+.form-modal-content .form-checkbox-option:has(input:checked) {
   border-color: var(--interactive-accent);
   background-color: var(--background-modifier-active-hover);
 }
 
-.add-edit-event-content .event-checkbox-option input {
+.form-modal-content .form-checkbox-option input {
   margin: 0;
   flex-shrink: 0;
   accent-color: var(--interactive-accent);
 }
 
 /* Action buttons */
-.add-edit-event-content .event-modal-actions {
+.form-modal-content .form-modal-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--size-4-2);
@@ -86,23 +86,23 @@
   border-top: var(--border-width) solid var(--background-modifier-border);
 }
 
-.add-edit-event-content .event-modal-actions button {
+.form-modal-content .form-modal-actions button {
   width: 100%;
   min-height: var(--input-height);
 }
 
 /* Small screens */
 @media (max-width: 480px) {
-  .add-edit-event-modal {
+  .form-modal {
     width: calc(100vw - var(--size-4-4));
     max-width: none;
   }
 
-  .add-edit-event-content {
+  .form-modal-content {
     padding: var(--size-4-2);
   }
 
-  .add-edit-event-content .event-checkbox-grid {
+  .form-modal-content .form-checkbox-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr));
   }
 }

@@ -1,5 +1,5 @@
 
-import { App, Modal, Notice, Setting, TextComponent } from 'obsidian';
+import { App, Modal, Notice, Setting } from 'obsidian';
 import { Calendar, CalendarEvent } from '../../types';
 import { daysOfWeekLetters, monthAbbreviations, weekOfMonth } from '../../event';
 
@@ -35,7 +35,8 @@ export class AddEditEventModal extends Modal {
     const { contentEl } = this;
 
     this.modalEl.addClass('add-edit-event-modal');
-    contentEl.addClass('add-edit-event-content');
+    this.modalEl.addClass('form-modal');
+    contentEl.addClass('form-modal-content');
     contentEl.empty();
 
     contentEl.createEl('h2', { text: this.title });
@@ -49,7 +50,7 @@ export class AddEditEventModal extends Modal {
   }
 
   private renderSection(container: HTMLElement, title: string): HTMLElement {
-    const section = container.createDiv('event-form-section');
+    const section = container.createDiv('form-section');
     section.createEl('h3', { text: title });
 
     return section;
@@ -68,7 +69,7 @@ export class AddEditEventModal extends Modal {
             this.workingEvent.name = value;
           });
 
-        text.inputEl.addClass('event-full-width-input');
+        text.inputEl.addClass('form-full-width-input');
       });
 
     new Setting(section)
@@ -81,7 +82,7 @@ export class AddEditEventModal extends Modal {
             this.workingEvent.description = value;
           });
 
-        text.inputEl.addClass('event-full-width-input');
+        text.inputEl.addClass('form-full-width-input');
       });
 
     new Setting(section)
@@ -114,11 +115,11 @@ export class AddEditEventModal extends Modal {
         .filter(Boolean),
     );
 
-    const grid = section.createDiv('event-checkbox-grid');
+    const grid = section.createDiv('form-checkbox-grid');
 
     for (const calendar of this.calendars) {
       const label = grid.createEl('label', {
-        cls: 'event-checkbox-option',
+        cls: 'form-checkbox-option',
       });
 
       const checkbox = label.createEl('input', {
@@ -179,10 +180,10 @@ export class AddEditEventModal extends Modal {
     // Day of the month
     new Setting(section)
       .setName('Day of the Month')
-      .setDesc('The day on which this event occurs (1–31).')
+      .setDesc('The day on which this event occurs (0–31).')
       .addText((text) => {
         text.inputEl.type = 'number';
-        text.inputEl.min = '1';
+        text.inputEl.min = '0';
         text.inputEl.max = '31';
 
         text.setValue(String(this.workingEvent.occurrenceInfo.day))
@@ -232,10 +233,10 @@ export class AddEditEventModal extends Modal {
 
     new Setting(section)
       .setName('Day of the Month')
-      .setDesc('The day on which this task occurs (1–31).')
+      .setDesc('The day on which this task occurs (0–31).')
       .addText((text) => {
         text.inputEl.type = 'number';
-        text.inputEl.min = '1';
+        text.inputEl.min = '0';
         text.inputEl.max = '31';
 
         text.setValue(String(this.workingEvent.occurrenceInfo.day))
@@ -309,11 +310,11 @@ export class AddEditEventModal extends Modal {
     onChange: (values: T[]) => void,
     getValue: (option: string, index: number) => T = (_, index) => index as T,
   ) {
-    const group = container.createDiv('event-option-group');
+    const group = container.createDiv('form-option-group');
 
     group.createEl('h4', { text: title });
 
-    const grid = group.createDiv('event-checkbox-grid');
+    const grid = group.createDiv('form-checkbox-grid');
 
     const selected = new Set(initialValues);
 
@@ -321,7 +322,7 @@ export class AddEditEventModal extends Modal {
       const value = getValue(option, index);
 
       const label = grid.createEl('label', {
-        cls: 'event-checkbox-option',
+        cls: 'form-checkbox-option',
       });
 
       const checkbox = label.createEl('input', {
@@ -365,7 +366,7 @@ export class AddEditEventModal extends Modal {
   }
 
   private renderActions(container: HTMLElement) {
-    const actions = container.createDiv('event-modal-actions');
+    const actions = container.createDiv('form-modal-actions');
 
     const cancelButton = actions.createEl('button', {
       text: 'Cancel',
@@ -450,7 +451,7 @@ export class AddEditEventModal extends Modal {
       this.eventType !== 'special-holiday' &&
       (
         !Number.isInteger(info.day) ||
-        info.day < 1 ||
+        info.day < 0 ||
         info.day > 31
       )
     ) {

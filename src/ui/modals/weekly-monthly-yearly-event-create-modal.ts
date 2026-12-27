@@ -1,98 +1,139 @@
-import {App, DropdownComponent, Modal, Notice, Setting, TextComponent, moment} from 'obsidian';
-import {Calendar} from '../../types';
+
+import { App, Modal, Notice, Setting, moment } from 'obsidian';
+import { Calendar } from '../../types';
 
 export class WeeklyMonthlyYearlyEventCreateModal extends Modal {
   public selectedCalendars: string[] = [];
   public selectedYear: number;
-  constructor(app: App, public calendars: Calendar[], private submitCallback: (year: number, calendars: string[]) => void) {
+
+  constructor(
+    app: App,
+    public calendars: Calendar[],
+    private submitCallback: (year: number, calendars: string[]) => void,
+  ) {
     super(app);
   }
 
   onOpen() {
-    const {contentEl} = this;
+    const { contentEl } = this;
 
     this.modalEl.addClass('confirm-modal');
+    this.modalEl.addClass('form-modal');
+    contentEl.addClass('form-modal-content');
 
-    contentEl.createEl('h2', {text: 'Create Weekly, Monthly, and Yearly Events for Year'});
+    contentEl.empty();
+
+    contentEl.createEl('h2', {
+      text: 'Create Weekly, Monthly, and Yearly Events for Year',
+    });
 
     const currentDate = moment();
-    new Setting(contentEl).setName('Year:')
-        .addDropdown((dropdown: DropdownComponent) => {
-          let year = currentDate.year();
-          this.selectedYear = year;
-          let i = 1;
-          do {
-            dropdown.addOption(year + '', year + '');
 
-            year++;
-            i++;
-          } while (i <= 5);
+    this.selectedYear = currentDate.year();
 
+    new Setting(contentEl)
+      .setName('Year')
+      .addDropdown((dropdown) => {
+        let year = currentDate.year();
 
-          dropdown.setValue(this.selectedYear + '');
+        for (let i = 0; i < 5; i++) {
+          dropdown.addOption(String(year), String(year));
+          year++;
+        }
 
-          dropdown.onChange((value: string) => {
-            let year = this.selectedYear;
-            const num = parseInt(value, 10);
-            if (typeof num == 'number') {
-              year = num;
-            }
+        dropdown.setValue(String(this.selectedYear));
 
+        dropdown.onChange((value) => {
+          const year = Number(value);
+
+          if (Number.isInteger(year)) {
             this.selectedYear = year;
-          });
-        });
-
-    const calendarSetting = new Setting(contentEl).setName('Calendar(s):');
-    calendarSetting.controlEl.style.flexWrap = 'wrap';
-
-    for (const calendar of this.calendars) {
-      calendarSetting.controlEl.createSpan({text: calendar.name});
-
-      calendarSetting.addText((text: TextComponent) => {
-        text.inputEl.type = 'checkbox';
-        text.inputEl.checked = false;
-        text.onChange(() => {
-          if (text.inputEl.checked) {
-            this.selectedCalendars.push(calendar.name);
-          } else {
-            this.selectedCalendars.remove(calendar.name);
           }
         });
       });
-    }
 
-    this.contentEl.createDiv('modal-button-container', (buttonsEl) => {
-      buttonsEl.createEl('button', {text: 'Cancel'}).addEventListener('click', () => this.close());
+    this.renderCalendarSettings(contentEl);
+    this.renderActions(contentEl);
+  }
 
-      const btnSubmit = buttonsEl.createEl('button', {
-        attr: {type: 'submit'},
-        cls: 'mod-cta',
-        text: 'Create Events',
-      });
-      btnSubmit.addEventListener('click', async (_e) => {
-        await this.save();
-      });
-      setTimeout(() => {
-        btnSubmit.focus();
-      }, 50);
+  private renderCalendarSettings(container: HTMLElement) {
+    const section = container.createDiv('form-section');
+
+    section.createEl('h3', { text: 'Calendars' });
+
+    section.createEl('p', {
+      text: 'Select which calendars should receive the generated events.',
+      cls: 'setting-item-description',
     });
+
+    const selected = new Set(this.selectedCalendars);
+
+    const grid = section.createDiv('form-checkbox-grid');
+
+    for (const calendar of this.calendars) {
+      const label = grid.createEl('label', {
+        cls: 'form-checkbox-option',
+      });
+
+      const checkbox = label.createEl('input', {
+        attr: { type: 'checkbox' },
+      });
+
+      checkbox.checked = selected.has(calendar.name);
+
+      label.createSpan({ text: calendar.name });
+
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) {
+          selected.add(calendar.name);
+        } else {
+          selected.delete(calendar.name);
+        }
+
+        this.selectedCalendars = [...selected];
+      });
+    }
+  }
+
+
+  private renderActions(container: HTMLElement) {
+    const actions = container.createDiv('form-modal-actions');
+
+    const cancelButton = actions.createEl('button', {
+      text: 'Cancel',
+    });
+
+    cancelButton.addEventListener('click', () => {
+      this.close();
+    });
+
+    const submitButton = actions.createEl('button', {
+      text: 'Create Events',
+      cls: 'mod-cta',
+    });
+
+    submitButton.addEventListener('click', () => {
+      this.save();
+    });
+
+    submitButton.focus();
   }
 
   async save() {
-    if (!this.selectedCalendars || this.selectedCalendars.length == 0) {
-      const validationMessage = 'At least one calendar must be selected.';
-      new Notice(validationMessage);
-
+    if (this.selectedCalendars.length === 0) {
+      new Notice('At least one calendar must be selected.');
       return;
     }
 
-    await this.submitCallback(this.selectedYear, this.selectedCalendars);
+    await this.submitCallback(
+      this.selectedYear,
+      [...this.selectedCalendars],
+    );
 
     this.close();
   }
 
   onClose() {
-    const {contentEl} = this;
-    contentEl.empty();
+    this.contentEl.empty();
   }
 }

@@ -1,9 +1,9 @@
-import {Plugin, normalizePath, moment, EventRef, Notice, TFile, TFolder} from 'obsidian';
-import {DEFAULT_SETTINGS, SimplePlannerSettings, TemplaterNoteCreateCallbackEntry, dateFileInfo} from './types';
-import {SampleSettingTab} from './settings';
-import {getRecurringEventsForDay, getWeeklyMonthlyYearlyEventsForDateRange} from './dates';
-import {WeeklyMonthlyYearlyEventCreateModal} from './ui/modals/weekly-monthly-yearly-event-create-modal';
-import {CreateEventsForDateRange} from './ui/modals/create-events-for-date-range-modal';
+import { Plugin, normalizePath, moment, EventRef, Notice, TFile, TFolder } from 'obsidian';
+import { DEFAULT_SETTINGS, SimplePlannerSettings, TemplaterNoteCreateCallbackEntry, dateFileInfo } from './types';
+import { SimplePlannerSettingTab } from './settings';
+import { getRecurringEventsForDay, getWeeklyMonthlyYearlyEventsForDateRange } from './dates';
+import { WeeklyMonthlyYearlyEventCreateModal } from './ui/modals/weekly-monthly-yearly-event-create-modal';
+import { CreateEventsForDateRange } from './ui/modals/create-events-for-date-range-modal';
 
 export default class SimplePlanner extends Plugin {
   settings: SimplePlannerSettings;
@@ -18,7 +18,7 @@ export default class SimplePlanner extends Plugin {
 
     this.addEvents();
 
-    this.addSettingTab(new SampleSettingTab(this.app, this));
+    this.addSettingTab(new SimplePlannerSettingTab(this.app, this));
   }
 
   onunload() {
@@ -61,7 +61,7 @@ export default class SimplePlanner extends Plugin {
     }
   }
 
-  validateCreatedFileLooksRightAndStartNextFileCreate = function(...values: TemplaterNoteCreateCallbackEntry[][]) {
+  validateCreatedFileLooksRightAndStartNextFileCreate = function (...values: TemplaterNoteCreateCallbackEntry[][]) {
     if (values.length > 0) {
       const fileInfo = values[0][0];
       if (!this.datesToCreateFilesFor.includes(fileInfo.file.basename)) {
