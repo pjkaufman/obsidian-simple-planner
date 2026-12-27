@@ -5,13 +5,16 @@
         "typescript",
         "typescriptreact"
     ],
+    "eslint.format.enable": true,
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
         "source.fixAll.eslint": "explicit"
     },
     "editor.tabSize": 2,
     "files.eol": "\n",
     "files.insertFinalNewline": true,
-    "editor.detectIndentation": true,
+    "editor.detectIndentation": false,
     "files.encoding": "utf8",
-    "files.trimTrailingWhitespace": false,
+    "files.trimTrailingWhitespace": false
 }

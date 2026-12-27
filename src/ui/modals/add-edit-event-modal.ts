@@ -1,7 +1,7 @@
 
-import { App, Modal, Notice, Setting } from 'obsidian';
-import { Calendar, CalendarEvent } from '../../types';
-import { daysOfWeekLetters, monthAbbreviations, weekOfMonth } from '../../event';
+import {App, Modal, Notice, Setting} from 'obsidian';
+import {Calendar, CalendarEvent} from '../../types';
+import {daysOfWeekLetters, monthAbbreviations, weekOfMonth} from '../../event';
 
 type Holiday =
   | 'NA'
@@ -18,7 +18,7 @@ export class AddEditEventModal extends Modal {
   private occurrenceContainer: HTMLElement;
 
   constructor(
-    app: App,
+      app: App,
     public title: string,
     public event: CalendarEvent,
     public calendars: Calendar[],
@@ -32,14 +32,14 @@ export class AddEditEventModal extends Modal {
   }
 
   onOpen() {
-    const { contentEl } = this;
+    const {contentEl} = this;
 
     this.modalEl.addClass('add-edit-event-modal');
     this.modalEl.addClass('form-modal');
     contentEl.addClass('form-modal-content');
     contentEl.empty();
 
-    contentEl.createEl('h2', { text: this.title });
+    contentEl.createEl('h2', {text: this.title});
 
     this.renderBasicSettings(contentEl);
     this.renderCalendarSettings(contentEl);
@@ -51,7 +51,7 @@ export class AddEditEventModal extends Modal {
 
   private renderSection(container: HTMLElement, title: string): HTMLElement {
     const section = container.createDiv('form-section');
-    section.createEl('h3', { text: title });
+    section.createEl('h3', {text: title});
 
     return section;
   }
@@ -60,45 +60,45 @@ export class AddEditEventModal extends Modal {
     const section = this.renderSection(container, 'General');
 
     new Setting(section)
-      .setName('Event Name')
-      .setDesc('The name of your event.')
-      .addText((text) => {
-        text.setPlaceholder('Enter event name')
-          .setValue(this.workingEvent.name)
-          .onChange((value) => {
-            this.workingEvent.name = value;
-          });
+        .setName('Event Name')
+        .setDesc('The name of your event.')
+        .addText((text) => {
+          text.setPlaceholder('Enter event name')
+              .setValue(this.workingEvent.name)
+              .onChange((value) => {
+                this.workingEvent.name = value;
+              });
 
-        text.inputEl.addClass('form-full-width-input');
-      });
-
-    new Setting(section)
-      .setName('Event Description')
-      .setDesc('A description of your event.')
-      .addText((text) => {
-        text.setPlaceholder('Enter event description')
-          .setValue(this.workingEvent.description)
-          .onChange((value) => {
-            this.workingEvent.description = value;
-          });
-
-        text.inputEl.addClass('form-full-width-input');
-      });
-
-    new Setting(section)
-      .setName('Event Type')
-      .setDesc('Choose how this calendar entry behaves.')
-      .addDropdown((dropdown) => {
-        dropdown.addOption('event', 'Event');
-        dropdown.addOption('task', 'Task');
-        dropdown.addOption('special-holiday', 'Special Holiday');
-
-        dropdown.setValue(this.eventType);
-
-        dropdown.onChange((value) => {
-          this.setEventType(value as EventType);
+          text.inputEl.addClass('form-full-width-input');
         });
-      });
+
+    new Setting(section)
+        .setName('Event Description')
+        .setDesc('A description of your event.')
+        .addText((text) => {
+          text.setPlaceholder('Enter event description')
+              .setValue(this.workingEvent.description)
+              .onChange((value) => {
+                this.workingEvent.description = value;
+              });
+
+          text.inputEl.addClass('form-full-width-input');
+        });
+
+    new Setting(section)
+        .setName('Event Type')
+        .setDesc('Choose how this calendar entry behaves.')
+        .addDropdown((dropdown) => {
+          dropdown.addOption('event', 'Event');
+          dropdown.addOption('task', 'Task');
+          dropdown.addOption('special-holiday', 'Special Holiday');
+
+          dropdown.setValue(this.eventType);
+
+          dropdown.onChange((value) => {
+            this.setEventType(value as EventType);
+          });
+        });
   }
 
   private renderCalendarSettings(container: HTMLElement) {
@@ -110,9 +110,9 @@ export class AddEditEventModal extends Modal {
     });
 
     const selected = new Set(
-      this.workingEvent.calendar
-        .split('|')
-        .filter(Boolean),
+        this.workingEvent.calendar
+            .split('|')
+            .filter(Boolean),
     );
 
     const grid = section.createDiv('form-checkbox-grid');
@@ -123,12 +123,12 @@ export class AddEditEventModal extends Modal {
       });
 
       const checkbox = label.createEl('input', {
-        attr: { type: 'checkbox' },
+        attr: {type: 'checkbox'},
       });
 
       checkbox.checked = selected.has(calendar.name);
 
-      label.createSpan({ text: calendar.name });
+      label.createSpan({text: calendar.name});
 
       checkbox.addEventListener('change', () => {
         if (checkbox.checked) {
@@ -165,66 +165,66 @@ export class AddEditEventModal extends Modal {
     const section = this.renderSection(container, 'Occurrence');
 
     new Setting(section)
-      .setName('Time')
-      .setDesc('Leave empty for an all-day event.')
-      .addText((text) => {
-        text.inputEl.type = 'text';
+        .setName('Time')
+        .setDesc('Leave empty for an all-day event.')
+        .addText((text) => {
+          text.inputEl.type = 'text';
 
-        text.setPlaceholder('HH:mm - HH:mm')
-          .setValue(this.workingEvent.occurrenceInfo.time ?? '')
-          .onChange((value) => {
-            this.workingEvent.occurrenceInfo.time = value || undefined;
-          });
-      });
+          text.setPlaceholder('HH:mm - HH:mm')
+              .setValue(this.workingEvent.occurrenceInfo.time ?? '')
+              .onChange((value) => {
+                this.workingEvent.occurrenceInfo.time = value || undefined;
+              });
+        });
 
     // Day of the month
     new Setting(section)
-      .setName('Day of the Month')
-      .setDesc('The day on which this event occurs (0–31).')
-      .addText((text) => {
-        text.inputEl.type = 'number';
-        text.inputEl.min = '0';
-        text.inputEl.max = '31';
+        .setName('Day of the Month')
+        .setDesc('The day on which this event occurs (0–31).')
+        .addText((text) => {
+          text.inputEl.type = 'number';
+          text.inputEl.min = '0';
+          text.inputEl.max = '31';
 
-        text.setValue(String(this.workingEvent.occurrenceInfo.day))
-          .onChange((value) => {
-            const day = Number(value);
+          text.setValue(String(this.workingEvent.occurrenceInfo.day))
+              .onChange((value) => {
+                const day = Number(value);
 
-            if (Number.isInteger(day)) {
-              this.workingEvent.occurrenceInfo.day = day;
-            }
-          });
-      });
+                if (Number.isInteger(day)) {
+                  this.workingEvent.occurrenceInfo.day = day;
+                }
+              });
+        });
 
     this.renderCheckboxGroup(
-      section,
-      'Days of Week',
-      daysOfWeekLetters,
-      this.workingEvent.occurrenceInfo.daysOfWeek ?? [],
-      (value) => {
-        this.workingEvent.occurrenceInfo.daysOfWeek = value;
-      },
+        section,
+        'Days of Week',
+        daysOfWeekLetters,
+        this.workingEvent.occurrenceInfo.daysOfWeek ?? [],
+        (value) => {
+          this.workingEvent.occurrenceInfo.daysOfWeek = value;
+        },
     );
 
     this.renderCheckboxGroup(
-      section,
-      'Week Occurrence',
-      weekOfMonth,
-      this.workingEvent.occurrenceInfo.weeks ?? [],
-      (value) => {
-        this.workingEvent.occurrenceInfo.weeks = value;
-      },
-      (_, index) => index + 1,
+        section,
+        'Week Occurrence',
+        weekOfMonth,
+        this.workingEvent.occurrenceInfo.weeks ?? [],
+        (value) => {
+          this.workingEvent.occurrenceInfo.weeks = value;
+        },
+        (_, index) => index + 1,
     );
 
     this.renderCheckboxGroup(
-      section,
-      'Months of Year',
-      monthAbbreviations,
-      this.workingEvent.occurrenceInfo.months ?? [],
-      (value) => {
-        this.workingEvent.occurrenceInfo.months = value;
-      },
+        section,
+        'Months of Year',
+        monthAbbreviations,
+        this.workingEvent.occurrenceInfo.months ?? [],
+        (value) => {
+          this.workingEvent.occurrenceInfo.months = value;
+        },
     );
   }
 
@@ -232,52 +232,52 @@ export class AddEditEventModal extends Modal {
     const section = this.renderSection(container, 'Occurrence');
 
     new Setting(section)
-      .setName('Day of the Month')
-      .setDesc('The day on which this task occurs (0–31).')
-      .addText((text) => {
-        text.inputEl.type = 'number';
-        text.inputEl.min = '0';
-        text.inputEl.max = '31';
+        .setName('Day of the Month')
+        .setDesc('The day on which this task occurs (0–31).')
+        .addText((text) => {
+          text.inputEl.type = 'number';
+          text.inputEl.min = '0';
+          text.inputEl.max = '31';
 
-        text.setValue(String(this.workingEvent.occurrenceInfo.day))
-          .onChange((value) => {
-            const day = Number(value);
+          text.setValue(String(this.workingEvent.occurrenceInfo.day))
+              .onChange((value) => {
+                const day = Number(value);
 
-            if (Number.isInteger(day)) {
-              this.workingEvent.occurrenceInfo.day = day;
-            }
-          });
-      });
+                if (Number.isInteger(day)) {
+                  this.workingEvent.occurrenceInfo.day = day;
+                }
+              });
+        });
 
     this.renderCheckboxGroup(
-      section,
-      'Days of Week',
-      daysOfWeekLetters,
-      this.workingEvent.occurrenceInfo.daysOfWeek ?? [],
-      (value) => {
-        this.workingEvent.occurrenceInfo.daysOfWeek = value;
-      },
+        section,
+        'Days of Week',
+        daysOfWeekLetters,
+        this.workingEvent.occurrenceInfo.daysOfWeek ?? [],
+        (value) => {
+          this.workingEvent.occurrenceInfo.daysOfWeek = value;
+        },
     );
 
     this.renderCheckboxGroup(
-      section,
-      'Week Occurrence',
-      weekOfMonth,
-      this.workingEvent.occurrenceInfo.weeks ?? [],
-      (value) => {
-        this.workingEvent.occurrenceInfo.weeks = value;
-      },
-      (_, index) => index + 1,
+        section,
+        'Week Occurrence',
+        weekOfMonth,
+        this.workingEvent.occurrenceInfo.weeks ?? [],
+        (value) => {
+          this.workingEvent.occurrenceInfo.weeks = value;
+        },
+        (_, index) => index + 1,
     );
 
     this.renderCheckboxGroup(
-      section,
-      'Months of Year',
-      monthAbbreviations,
-      this.workingEvent.occurrenceInfo.months ?? [],
-      (value) => {
-        this.workingEvent.occurrenceInfo.months = value;
-      },
+        section,
+        'Months of Year',
+        monthAbbreviations,
+        this.workingEvent.occurrenceInfo.months ?? [],
+        (value) => {
+          this.workingEvent.occurrenceInfo.months = value;
+        },
     );
   }
 
@@ -285,34 +285,34 @@ export class AddEditEventModal extends Modal {
     const section = this.renderSection(container, 'Special Holiday');
 
     new Setting(section)
-      .setName('Holiday')
-      .setDesc('Select the special holiday for this event.')
-      .addDropdown((dropdown) => {
-        dropdown.addOption('NA', 'NA');
-        dropdown.addOption('Easter', 'Easter');
-        dropdown.addOption('Good Friday', 'Good Friday');
-        dropdown.addOption('Palm Sunday', 'Palm Sunday');
-        dropdown.addOption('Election Day', 'Election Day');
+        .setName('Holiday')
+        .setDesc('Select the special holiday for this event.')
+        .addDropdown((dropdown) => {
+          dropdown.addOption('NA', 'NA');
+          dropdown.addOption('Easter', 'Easter');
+          dropdown.addOption('Good Friday', 'Good Friday');
+          dropdown.addOption('Palm Sunday', 'Palm Sunday');
+          dropdown.addOption('Election Day', 'Election Day');
 
-        dropdown.setValue(this.getSelectedHoliday());
+          dropdown.setValue(this.getSelectedHoliday());
 
-        dropdown.onChange((value) => {
-          this.setHoliday(value as Holiday);
+          dropdown.onChange((value) => {
+            this.setHoliday(value as Holiday);
+          });
         });
-      });
   }
 
   private renderCheckboxGroup<T>(
-    container: HTMLElement,
-    title: string,
-    options: readonly string[],
-    initialValues: T[],
-    onChange: (values: T[]) => void,
-    getValue: (option: string, index: number) => T = (_, index) => index as T,
+      container: HTMLElement,
+      title: string,
+      options: readonly string[],
+      initialValues: T[],
+      onChange: (values: T[]) => void,
+      getValue: (option: string, index: number) => T = (_, index) => index as T,
   ) {
     const group = container.createDiv('form-option-group');
 
-    group.createEl('h4', { text: title });
+    group.createEl('h4', {text: title});
 
     const grid = group.createDiv('form-checkbox-grid');
 
@@ -326,12 +326,12 @@ export class AddEditEventModal extends Modal {
       });
 
       const checkbox = label.createEl('input', {
-        attr: { type: 'checkbox' },
+        attr: {type: 'checkbox'},
       });
 
       checkbox.checked = selected.has(value);
 
-      label.createSpan({ text: option });
+      label.createSpan({text: option});
 
       checkbox.addEventListener('change', () => {
         if (checkbox.checked) {

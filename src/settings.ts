@@ -9,9 +9,9 @@ import {
 } from 'obsidian';
 
 import SimplePlanner from './main';
-import { Calendar, CalendarEvent } from './types';
-import { AddEditEventModal } from './ui/modals/add-edit-event-modal';
-import { AddEditCalendarModal } from './ui/modals/add-edit-calendar-modal';
+import {Calendar, CalendarEvent} from './types';
+import {AddEditEventModal} from './ui/modals/add-edit-event-modal';
+import {AddEditCalendarModal} from './ui/modals/add-edit-calendar-modal';
 import {
   daysOfWeekLetters,
   monthAbbreviations,
@@ -60,8 +60,8 @@ export class SimplePlannerSettingTab extends PluginSettingTab {
 // -----------------------------------------------------------------------------
 
 function createCalendarSettingsPage(
-  plugin: SimplePlanner,
-  settingsTab: SimplePlannerSettingTab,
+    plugin: SimplePlanner,
+    settingsTab: SimplePlannerSettingTab,
 ): SettingDefinitionPage {
   const calendars = plugin.settings.calendars;
 
@@ -83,14 +83,14 @@ function createCalendarSettingsPage(
             };
 
             new AddEditCalendarModal(
-              plugin.app,
-              'Add calendar',
-              calendar,
-              async (result) => {
-                calendars.push(result);
-                await plugin.saveSettings();
-                settingsTab.update();
-              },
+                plugin.app,
+                'Add calendar',
+                calendar,
+                async (result) => {
+                  calendars.push(result);
+                  await plugin.saveSettings();
+                  settingsTab.update();
+                },
             ).open();
           },
         },
@@ -123,24 +123,24 @@ function createCalendarSettingsPage(
 
             setting.addExtraButton((button) =>
               button
-                .setIcon('lucide-pencil')
-                .setTooltip('Edit calendar')
-                .onClick(() => {
-                  const calendarIndex = calendars.indexOf(calendar);
-                  if (calendarIndex === -1) return;
+                  .setIcon('lucide-pencil')
+                  .setTooltip('Edit calendar')
+                  .onClick(() => {
+                    const calendarIndex = calendars.indexOf(calendar);
+                    if (calendarIndex === -1) return;
 
-                  new AddEditCalendarModal(
-                    plugin.app,
-                    'Edit calendar',
-                    calendar,
-                    async (result) => {
-                      calendars[calendarIndex] = result;
+                    new AddEditCalendarModal(
+                        plugin.app,
+                        'Edit calendar',
+                        calendar,
+                        async (result) => {
+                          calendars[calendarIndex] = result;
 
-                      await plugin.saveSettings();
-                      settingsTab.update();
-                    },
-                  ).open();
-                }),
+                          await plugin.saveSettings();
+                          settingsTab.update();
+                        },
+                    ).open();
+                  }),
             );
           },
         })),
@@ -154,8 +154,8 @@ function createCalendarSettingsPage(
 // -----------------------------------------------------------------------------
 
 function createEventSettingsPage(
-  plugin: SimplePlanner,
-  settingsTab: SimplePlannerSettingTab,
+    plugin: SimplePlanner,
+    settingsTab: SimplePlannerSettingTab,
 ): SettingDefinitionPage {
   return {
     type: 'page',
@@ -187,7 +187,7 @@ class EventSettingsPage extends SettingPage {
   }
 
   display(): void {
-    const { containerEl } = this;
+    const {containerEl} = this;
 
     containerEl.empty();
 
@@ -257,15 +257,15 @@ class EventSettingsPage extends SettingPage {
     const updateFilterButtons = () => {
       for (const filter of filterButtons) {
         filter.element.toggleClass(
-          'is-active',
-          filter.calendarIndex === this.settingsTab.selectedCalendar,
+            'is-active',
+            filter.calendarIndex === this.settingsTab.selectedCalendar,
         );
       }
     };
 
     const createFilter = (
-      name: string,
-      calendarIndex: number | null,
+        name: string,
+        calendarIndex: number | null,
     ) => {
       const button = filters.createDiv({
         cls: 'setting-group-filter',
@@ -301,8 +301,8 @@ class EventSettingsPage extends SettingPage {
 
     this.plugin.settings.calendars.forEach((calendar, index) => {
       createFilter(
-        calendar.name || 'Unnamed calendar',
-        index,
+          calendar.name || 'Unnamed calendar',
+          index,
       );
     });
 
@@ -352,34 +352,34 @@ class EventSettingsPage extends SettingPage {
       this.settingsTab.eventSearchTerm = searchInput.value;
 
       const filteredEvents = this.plugin.settings.events
-        .map((event, originalIndex) => ({
-          event,
-          originalIndex,
-        }))
-        .filter(({ event }) => {
+          .map((event, originalIndex) => ({
+            event,
+            originalIndex,
+          }))
+          .filter(({event}) => {
           // Calendar filtering.
-          const selectedIndex = this.settingsTab.selectedCalendar;
+            const selectedIndex = this.settingsTab.selectedCalendar;
 
-          const matchesCalendar =
+            const matchesCalendar =
             selectedIndex === null ||
             event.calendar ===
             this.plugin.settings.calendars[selectedIndex]?.name;
 
-          if (!matchesCalendar) {
-            return false;
-          }
+            if (!matchesCalendar) {
+              return false;
+            }
 
-          // Case-insensitive name and description search.
-          const name = (event.name ?? '').toLowerCase();
-          const description = (event.description ?? '').toLowerCase();
+            // Case-insensitive name and description search.
+            const name = (event.name ?? '').toLowerCase();
+            const description = (event.description ?? '').toLowerCase();
 
-          const matchesSearch =
+            const matchesSearch =
             searchTerm === '' ||
             name.includes(searchTerm) ||
             description.includes(searchTerm);
 
-          return matchesSearch;
-        });
+            return matchesSearch;
+          });
 
       if (filteredEvents.length === 0) {
         emptyState.setText(
@@ -394,7 +394,7 @@ class EventSettingsPage extends SettingPage {
 
       emptyState.style.display = 'none';
 
-      for (const { event, originalIndex } of filteredEvents) {
+      for (const {event, originalIndex} of filteredEvents) {
         const calendarName = event.calendar?.trim() ?
           ` (${event.calendar.replaceAll('|', ' ')})` :
           '';
@@ -436,9 +436,9 @@ class EventSettingsPage extends SettingPage {
 
         editButton.addEventListener('click', () => {
           openEventModal(
-            this.plugin,
-            this.settingsTab,
-            event,
+              this.plugin,
+              this.settingsTab,
+              event,
           );
         });
 
@@ -462,7 +462,7 @@ class EventSettingsPage extends SettingPage {
         });
 
         // Use Obsidian's icon renderer.
-        const { setIcon } = require('obsidian');
+        const {setIcon} = require('obsidian');
 
         setIcon(editIcon, 'lucide-pencil');
         setIcon(deleteButton, 'lucide-trash-2');
@@ -485,9 +485,9 @@ class EventSettingsPage extends SettingPage {
 // -----------------------------------------------------------------------------
 
 function openEventModal(
-  plugin: SimplePlanner,
-  settingsTab: SimplePlannerSettingTab,
-  event?: CalendarEvent,
+    plugin: SimplePlanner,
+    settingsTab: SimplePlannerSettingTab,
+    event?: CalendarEvent,
 ): void {
   const isEditing = event !== undefined;
 
@@ -510,7 +510,7 @@ function openEventModal(
   };
 
   new AddEditEventModal(
-    plugin.app,
+      plugin.app,
     isEditing ? 'Edit event' : 'Add event',
     newEvent,
     plugin.settings.calendars,
@@ -543,25 +543,25 @@ function getEventDescription(event: CalendarEvent): string {
   if (occurrence) {
     if (occurrence.months?.length) {
       recurrence.push(
-        `Months: ${occurrence.months.map(
-          (month) => monthAbbreviations[month],
-        ).join(', ')}`,
+          `Months: ${occurrence.months.map(
+              (month) => monthAbbreviations[month],
+          ).join(', ')}`,
       );
     }
 
     if (occurrence.weeks?.length) {
       recurrence.push(
-        `Weeks: ${occurrence.weeks.map(
-          (week) => weekOfMonth[week - 1],
-        ).join(', ')}`,
+          `Weeks: ${occurrence.weeks.map(
+              (week) => weekOfMonth[week - 1],
+          ).join(', ')}`,
       );
     }
 
     if (occurrence.daysOfWeek?.length) {
       recurrence.push(
-        `Days: ${occurrence.daysOfWeek.map(
-          (day) => daysOfWeekLetters[day],
-        ).join(', ')}`,
+          `Days: ${occurrence.daysOfWeek.map(
+              (day) => daysOfWeekLetters[day],
+          ).join(', ')}`,
       );
     }
 
@@ -583,6 +583,6 @@ function getEventDescription(event: CalendarEvent): string {
     event.description ?? '',
     ...recurrence,
   ]
-    .filter(Boolean)
-    .join(' · ');
+      .filter(Boolean)
+      .join(' · ');
 }

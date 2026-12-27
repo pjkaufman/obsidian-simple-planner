@@ -1,13 +1,13 @@
 
-import { App, Modal, Notice, Setting, moment } from 'obsidian';
-import { Calendar } from '../../types';
+import {App, Modal, Notice, Setting, moment} from 'obsidian';
+import {Calendar} from '../../types';
 
 export class WeeklyMonthlyYearlyEventCreateModal extends Modal {
   public selectedCalendars: string[] = [];
   public selectedYear: number;
 
   constructor(
-    app: App,
+      app: App,
     public calendars: Calendar[],
     private submitCallback: (year: number, calendars: string[]) => void,
   ) {
@@ -15,7 +15,7 @@ export class WeeklyMonthlyYearlyEventCreateModal extends Modal {
   }
 
   onOpen() {
-    const { contentEl } = this;
+    const {contentEl} = this;
 
     this.modalEl.addClass('confirm-modal');
     this.modalEl.addClass('form-modal');
@@ -32,25 +32,25 @@ export class WeeklyMonthlyYearlyEventCreateModal extends Modal {
     this.selectedYear = currentDate.year();
 
     new Setting(contentEl)
-      .setName('Year')
-      .addDropdown((dropdown) => {
-        let year = currentDate.year();
+        .setName('Year')
+        .addDropdown((dropdown) => {
+          let year = currentDate.year();
 
-        for (let i = 0; i < 5; i++) {
-          dropdown.addOption(String(year), String(year));
-          year++;
-        }
-
-        dropdown.setValue(String(this.selectedYear));
-
-        dropdown.onChange((value) => {
-          const year = Number(value);
-
-          if (Number.isInteger(year)) {
-            this.selectedYear = year;
+          for (let i = 0; i < 5; i++) {
+            dropdown.addOption(String(year), String(year));
+            year++;
           }
+
+          dropdown.setValue(String(this.selectedYear));
+
+          dropdown.onChange((value) => {
+            const year = Number(value);
+
+            if (Number.isInteger(year)) {
+              this.selectedYear = year;
+            }
+          });
         });
-      });
 
     this.renderCalendarSettings(contentEl);
     this.renderActions(contentEl);
@@ -59,7 +59,7 @@ export class WeeklyMonthlyYearlyEventCreateModal extends Modal {
   private renderCalendarSettings(container: HTMLElement) {
     const section = container.createDiv('form-section');
 
-    section.createEl('h3', { text: 'Calendars' });
+    section.createEl('h3', {text: 'Calendars'});
 
     section.createEl('p', {
       text: 'Select which calendars should receive the generated events.',
@@ -76,12 +76,12 @@ export class WeeklyMonthlyYearlyEventCreateModal extends Modal {
       });
 
       const checkbox = label.createEl('input', {
-        attr: { type: 'checkbox' },
+        attr: {type: 'checkbox'},
       });
 
       checkbox.checked = selected.has(calendar.name);
 
-      label.createSpan({ text: calendar.name });
+      label.createSpan({text: calendar.name});
 
       checkbox.addEventListener('change', () => {
         if (checkbox.checked) {
@@ -126,8 +126,8 @@ export class WeeklyMonthlyYearlyEventCreateModal extends Modal {
     }
 
     await this.submitCallback(
-      this.selectedYear,
-      [...this.selectedCalendars],
+        this.selectedYear,
+        [...this.selectedCalendars],
     );
 
     this.close();
