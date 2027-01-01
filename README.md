@@ -6,6 +6,8 @@ A plugin designed to be a simple and work on checklist items in a file with recu
 
 There are a list of calendars and events that exist. Each event must be attached to at least 1 calendar.
 
+Calendar colors are applied automatically to generated `mark` elements. Use the **Special Event Types** settings page to define identifier class names, assign them to events, and configure color combinations that override calendar colors. When multiple combinations match, the one with the most class tokens takes precedence; settings order breaks ties.
+
 The plugin exposes several methods that can be used via Templater or elsewhere to get events for a specific day or date range.
 
 ``` TypeScript

@@ -1,5 +1,6 @@
 import {moment} from 'obsidian';
 import {CalendarEvent} from './types';
+import {isValidSpecialEventIdentifier} from './mark-styles';
 
 function padout(num: number) {
   return (num < 10) ? '0' + num : num;
@@ -72,7 +73,14 @@ export function convertEventToString(event: CalendarEvent, boldEventNames: boole
     eventInfoString += '[ ] ';
   }
 
-  eventInfoString += `<mark class="${event.calendar.replaceAll('|', ' ')}">`;
+  const specialClasses = (event.specialEventIdentifiers ?? [])
+      .filter(isValidSpecialEventIdentifier)
+      .join(' ');
+  const eventClasses = [event.calendar.replaceAll('|', ' '), specialClasses]
+      .filter(Boolean)
+      .join(' ');
+
+  eventInfoString += `<mark class="${eventClasses}">`;
   if (!eventIsAllDayEvent) {
     eventInfoString += event.occurrenceInfo.time + ' ';
   }

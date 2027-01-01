@@ -4,6 +4,7 @@ export type CalendarEvent = {
   name: string,
   description: string | undefined,
   calendar: string,
+  specialEventIdentifiers?: string[],
   occurrenceInfo: OccurrenceInfo,
   isTask: boolean,
 };
@@ -25,15 +26,25 @@ export type Calendar = {
   color: string,
 };
 
+export type SpecialEventStyle = {
+  calendars: string[],
+  identifiers: string[],
+  color: string,
+};
+
 export interface SimplePlannerSettings {
   events: CalendarEvent[];
   calendars: Calendar[];
+  specialEventIdentifiers: string[];
+  specialEventStyles: SpecialEventStyle[];
   plannerBaseFolderPath: string;
 }
 
 export const DEFAULT_SETTINGS: SimplePlannerSettings = {
   events: [],
   calendars: [],
+  specialEventIdentifiers: [],
+  specialEventStyles: [],
   plannerBaseFolderPath: '',
 };
 
