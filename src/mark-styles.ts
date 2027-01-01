@@ -6,15 +6,12 @@ export function isValidSpecialEventIdentifier(value: string): boolean {
 
 export function generateMarkStyles(
     calendars: Calendar[],
-    specialEventIdentifiers: string[],
     specialEventStyles: SpecialEventStyle[],
 ): string {
   const styles: string[] = [];
-  const calendarTokens = new Set<string>();
 
   for (const calendar of calendars) {
     for (const token of getCalendarTokens(calendar.name)) {
-      calendarTokens.add(token);
       if (isValidCssColor(calendar.color)) {
         styles.push(`${getMarkSelector([token])} { background-color: ${calendar.color}; }`);
       }
@@ -36,15 +33,7 @@ export function generateMarkStyles(
     styles.push(`${getMarkSelector(tokens)} { background-color: ${style.color}; }`);
   }
 
-  for (const identifier of specialEventIdentifiers) {
-    if (isValidSpecialEventIdentifier(identifier)) {
-      calendarTokens.add(identifier);
-    }
-  }
-
-  for (const token of calendarTokens) {
-    styles.push(`${getMarkSelector([token])} { border-radius: 5px; }`);
-  }
+  styles.push('mark[class] { border-radius: 5px; }');
 
   return styles.join('\n');
 }

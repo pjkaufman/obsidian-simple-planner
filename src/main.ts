@@ -143,7 +143,6 @@ export default class SimplePlanner extends Plugin {
   refreshMarkStyles(): void {
     const css = generateMarkStyles(
         this.settings.calendars,
-        this.settings.specialEventIdentifiers,
         this.settings.specialEventStyles,
     );
 
