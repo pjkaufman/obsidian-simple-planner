@@ -218,62 +218,31 @@ class SpecialEventTypesSettingsPage extends SettingPage {
         );
 
     for (const identifier of this.plugin.settings.specialEventIdentifiers) {
-      let updatedIdentifier = identifier;
       new Setting(group)
-          .setName('Identifier')
-          .addText((text) => {
-            text.setValue(identifier)
-                .onChange((value) => {
-                  updatedIdentifier = value.trim();
+          .setName(identifier)
+          .addExtraButton((button) => {
+            const usedByColorRule = this.plugin.settings.specialEventStyles
+                .some((style) => style.identifiers.includes(identifier));
+            const tooltip = usedByColorRule ?
+              'Cannot remove: this identifier is included in a special event type color.' :
+              'Remove identifier';
+
+            button
+                .setIcon('lucide-trash-2')
+                .setTooltip(tooltip)
+                .setDisabled(usedByColorRule)
+                .onClick(async () => {
+                  if (usedByColorRule) return;
+
+                  this.plugin.settings.specialEventIdentifiers =
+                    this.plugin.settings.specialEventIdentifiers.filter((value) => value !== identifier);
+                  for (const event of this.plugin.settings.events) {
+                    event.specialEventIdentifiers = (event.specialEventIdentifiers ?? [])
+                        .filter((value) => value !== identifier);
+                  }
+                  await this.saveAndRender();
                 });
-          })
-          .addButton((button) =>
-            button.setButtonText('Save').onClick(async () => {
-              if (!isValidSpecialEventIdentifier(updatedIdentifier)) {
-                new Notice('Use one class name: letters, numbers, underscores, and hyphens; start with a letter or underscore.');
-                return;
-              }
-
-              if (
-                updatedIdentifier !== identifier &&
-                this.plugin.settings.specialEventIdentifiers.includes(updatedIdentifier)
-              ) {
-                new Notice('That special event identifier already exists.');
-                return;
-              }
-
-              const index = this.plugin.settings.specialEventIdentifiers.indexOf(identifier);
-              if (index === -1) return;
-              this.plugin.settings.specialEventIdentifiers[index] = updatedIdentifier;
-              for (const event of this.plugin.settings.events) {
-                event.specialEventIdentifiers = (event.specialEventIdentifiers ?? [])
-                    .map((value) => value === identifier ? updatedIdentifier : value);
-              }
-              for (const style of this.plugin.settings.specialEventStyles) {
-                style.identifiers = style.identifiers
-                    .map((value) => value === identifier ? updatedIdentifier : value);
-              }
-              await this.saveAndRender();
-            }),
-          )
-          .addButton((button) =>
-            button.setButtonText('Remove').onClick(async () => {
-              this.plugin.settings.specialEventIdentifiers =
-                this.plugin.settings.specialEventIdentifiers.filter((value) => value !== identifier);
-              for (const event of this.plugin.settings.events) {
-                event.specialEventIdentifiers = (event.specialEventIdentifiers ?? [])
-                    .filter((value) => value !== identifier);
-              }
-              for (const style of this.plugin.settings.specialEventStyles) {
-                style.identifiers = style.identifiers.filter((value) => value !== identifier);
-              }
-              this.plugin.settings.specialEventStyles =
-                this.plugin.settings.specialEventStyles.filter((style) =>
-                  style.calendars.length + style.identifiers.length > 0,
-                );
-              await this.saveAndRender();
-            }),
-          );
+          });
     }
 
     group.createEl('h3', {text: 'Color combinations'});
@@ -300,7 +269,7 @@ class SpecialEventTypesSettingsPage extends SettingPage {
         style.identifiers.length ? `Identifiers: ${style.identifiers.join(', ')}` : '',
       ].filter(Boolean).join(' · ');
 
-      new Setting(group)
+      const styleSetting = new Setting(group)
           .setName(match || 'Empty combination')
           .setDesc(`Color: ${style.color}`)
           .addExtraButton((button) =>
@@ -314,6 +283,9 @@ class SpecialEventTypesSettingsPage extends SettingPage {
               await this.saveAndRender();
             }),
           );
+      if (/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(style.color)) {
+        styleSetting.descEl.style.color = style.color;
+      }
     }
   }
 
