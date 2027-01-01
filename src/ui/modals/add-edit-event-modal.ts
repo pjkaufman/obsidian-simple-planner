@@ -16,6 +16,7 @@ export class AddEditEventModal extends Modal {
   private workingEvent: CalendarEvent;
   private eventType: EventType = 'event';
   private occurrenceContainer: HTMLElement;
+  private eventNameInput: HTMLInputElement;
 
   constructor(
       app: App,
@@ -49,6 +50,7 @@ export class AddEditEventModal extends Modal {
     this.occurrenceContainer = contentEl.createDiv();
     this.renderOccurrenceContent();
     this.renderActions(contentEl);
+    this.eventNameInput.focus();
   }
 
   private renderSection(container: HTMLElement, title: string): HTMLElement {
@@ -65,6 +67,7 @@ export class AddEditEventModal extends Modal {
         .setName('Event Name')
         .setDesc('The name of your event.')
         .addText((text) => {
+          this.eventNameInput = text.inputEl;
           text.setPlaceholder('Enter event name')
               .setValue(this.workingEvent.name)
               .onChange((value) => {
@@ -85,6 +88,17 @@ export class AddEditEventModal extends Modal {
               });
 
           text.inputEl.addClass('form-full-width-input');
+        });
+
+    new Setting(section)
+        .setName('Disabled')
+        .setDesc('Disabled events do not appear in generated planner events.')
+        .addToggle((toggle) => {
+          toggle
+              .setValue(this.workingEvent.disabled === true)
+              .onChange((value) => {
+                this.workingEvent.disabled = value || undefined;
+              });
         });
 
     new Setting(section)
@@ -416,8 +430,6 @@ export class AddEditEventModal extends Modal {
     saveButton.addEventListener('click', () => {
       this.save();
     });
-
-    saveButton.focus();
   }
 
   private getEventType(): EventType {

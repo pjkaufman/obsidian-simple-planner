@@ -252,6 +252,22 @@
   color: var(--text-normal);
 }
 
+.mod-simple-planner .event-list-item.is-disabled .setting-item-info {
+  opacity: 0.55;
+}
+
+.mod-simple-planner .event-status-badge {
+  display: inline-block;
+  margin-left: var(--size-2-2);
+  padding: 1px 6px;
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+  vertical-align: middle;
+}
+
 /* -----------------------------------------------------------------------------
    Empty state
    ----------------------------------------------------------------------------- */

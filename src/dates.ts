@@ -200,6 +200,10 @@ function isElectionDay(date: string) {
 }
 
 function skipEvent(event: CalendarEvent, calendarsToInclude: string[], calendarsToIgnore: string[]): boolean {
+  if (event.disabled === true) {
+    return true;
+  }
+
   if ((!calendarsToInclude || calendarsToInclude.length == 0) && (!calendarsToIgnore || calendarsToIgnore.length == 0) ) {
     return false;
   }
