@@ -3,6 +3,7 @@ import {
   App,
   Notice,
   PluginSettingTab,
+  Setting,
   SettingDefinitionItem,
   SettingDefinitionPage,
   SettingPage,
