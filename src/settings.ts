@@ -1,6 +1,7 @@
 
 import {
   App,
+  Notice,
   PluginSettingTab,
   Setting,
   SettingDefinitionItem,
@@ -9,9 +10,11 @@ import {
 } from 'obsidian';
 
 import SimplePlanner from './main';
-import {Calendar, CalendarEvent} from './types';
+import {Calendar, CalendarEvent, SpecialEventStyle} from './types';
 import {AddEditEventModal} from './ui/modals/add-edit-event-modal';
 import {AddEditCalendarModal} from './ui/modals/add-edit-calendar-modal';
+import {AddEditSpecialEventStyleModal} from './ui/modals/add-edit-special-event-style-modal';
+import {isValidSpecialEventIdentifier} from './mark-styles';
 import {
   daysOfWeekLetters,
   monthAbbreviations,
@@ -51,6 +54,7 @@ export class SimplePlannerSettingTab extends PluginSettingTab {
       },
       createCalendarSettingsPage(this.plugin, this),
       createEventSettingsPage(this.plugin, this),
+      createSpecialEventTypesSettingsPage(this.plugin),
     ];
   }
 }
@@ -89,6 +93,7 @@ function createCalendarSettingsPage(
                 async (result) => {
                   calendars.push(result);
                   await plugin.saveSettings();
+                  plugin.refreshMarkStyles();
                   settingsTab.update();
                 },
             ).open();
@@ -109,6 +114,7 @@ function createCalendarSettingsPage(
           }
 
           await plugin.saveSettings();
+          plugin.refreshMarkStyles();
           settingsTab.update();
         },
 
@@ -137,6 +143,7 @@ function createCalendarSettingsPage(
                           calendars[calendarIndex] = result;
 
                           await plugin.saveSettings();
+                          plugin.refreshMarkStyles();
                           settingsTab.update();
                         },
                     ).open();
@@ -147,6 +154,167 @@ function createCalendarSettingsPage(
       },
     ],
   };
+}
+
+// -----------------------------------------------------------------------------
+// Special event type settings
+// -----------------------------------------------------------------------------
+
+function createSpecialEventTypesSettingsPage(
+    plugin: SimplePlanner,
+): SettingDefinitionPage {
+  return {
+    type: 'page',
+    name: 'Special Event Types',
+    desc: 'Define event identifiers and color combinations for mark elements.',
+    page: () => new SpecialEventTypesSettingsPage(plugin),
+  };
+}
+
+class SpecialEventTypesSettingsPage extends SettingPage {
+  constructor(private plugin: SimplePlanner) {
+    super();
+    this.title = 'Special Event Types';
+  }
+
+  display(): void {
+    const {containerEl} = this;
+    containerEl.empty();
+
+    const group = containerEl.createDiv({
+      cls: 'setting-group mod-list mod-simple-planner',
+    });
+
+    group.createEl('h3', {text: 'Special event identifiers'});
+    group.createEl('p', {
+      text: 'Identifiers are single CSS class names that can be assigned to events.',
+      cls: 'setting-item-description',
+    });
+
+    let newIdentifier = '';
+    new Setting(group)
+        .setName('Add identifier')
+        .addText((text) => {
+          text.setPlaceholder('e.g. important')
+              .onChange((value) => {
+                newIdentifier = value.trim();
+              });
+        })
+        .addButton((button) =>
+          button.setButtonText('Add').setCta().onClick(async () => {
+            if (!isValidSpecialEventIdentifier(newIdentifier)) {
+              new Notice('Use one class name: letters, numbers, underscores, and hyphens; start with a letter or underscore.');
+              return;
+            }
+
+            if (this.plugin.settings.specialEventIdentifiers.includes(newIdentifier)) {
+              new Notice('That special event identifier already exists.');
+              return;
+            }
+
+            this.plugin.settings.specialEventIdentifiers.push(newIdentifier);
+            await this.saveAndRender();
+          }),
+        );
+
+    for (const identifier of this.plugin.settings.specialEventIdentifiers) {
+      new Setting(group)
+          .setName(identifier)
+          .addExtraButton((button) => {
+            const usedByColorRule = this.plugin.settings.specialEventStyles
+                .some((style) => style.identifiers.includes(identifier));
+            const tooltip = usedByColorRule ?
+              'Cannot remove: this identifier is included in a special event type color.' :
+              'Remove identifier';
+
+            button
+                .setIcon('lucide-trash-2')
+                .setTooltip(tooltip)
+                .setDisabled(usedByColorRule)
+                .onClick(async () => {
+                  if (usedByColorRule) return;
+
+                  this.plugin.settings.specialEventIdentifiers =
+                    this.plugin.settings.specialEventIdentifiers.filter((value) => value !== identifier);
+                  for (const event of this.plugin.settings.events) {
+                    event.specialEventIdentifiers = (event.specialEventIdentifiers ?? [])
+                        .filter((value) => value !== identifier);
+                  }
+                  await this.saveAndRender();
+                });
+          });
+    }
+
+    group.createEl('h3', {text: 'Color combinations'});
+    group.createEl('p', {
+      text: 'Matching combinations override calendar colors. More specific combinations take precedence.',
+      cls: 'setting-item-description',
+    });
+
+    new Setting(group)
+        .setName('Add color combination')
+        .addButton((button) =>
+          button.setButtonText('Add').setCta().onClick(() => {
+            this.openStyleModal({
+              calendars: [],
+              identifiers: [],
+              color: '#000000',
+            });
+          }),
+        );
+
+    for (const [index, style] of this.plugin.settings.specialEventStyles.entries()) {
+      const match = [
+        style.calendars.length ? `Calendars: ${style.calendars.join(', ')}` : '',
+        style.identifiers.length ? `Identifiers: ${style.identifiers.join(', ')}` : '',
+      ].filter(Boolean).join(' · ');
+
+      const styleSetting = new Setting(group)
+          .setName(match || 'Empty combination')
+          .setDesc(`Color: ${style.color}`)
+          .addExtraButton((button) =>
+            button.setIcon('lucide-pencil').setTooltip('Edit combination').onClick(() => {
+              this.openStyleModal(style, index);
+            }),
+          )
+          .addExtraButton((button) =>
+            button.setIcon('lucide-trash-2').setTooltip('Remove combination').onClick(async () => {
+              this.plugin.settings.specialEventStyles.splice(index, 1);
+              await this.saveAndRender();
+            }),
+          );
+      if (/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(style.color)) {
+        styleSetting.descEl.style.color = style.color;
+      }
+    }
+  }
+
+  private openStyleModal(style: SpecialEventStyle, index?: number): void {
+    new AddEditSpecialEventStyleModal(
+        this.plugin.app,
+        index === undefined ? 'Add color combination' : 'Edit color combination',
+        style,
+        this.plugin.settings.calendars,
+        this.plugin.settings.specialEventIdentifiers,
+        async (result) => {
+          if (index === undefined) {
+            this.plugin.settings.specialEventStyles.push(result);
+          } else {
+            this.plugin.settings.specialEventStyles[index] = result;
+          }
+
+          await this.plugin.saveSettings();
+          this.plugin.refreshMarkStyles();
+          this.display();
+        },
+    ).open();
+  }
+
+  private async saveAndRender(): Promise<void> {
+    await this.plugin.saveSettings();
+    this.plugin.refreshMarkStyles();
+    this.display();
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -507,6 +675,7 @@ function openEventModal(
       isGoodFriday: false,
       isPalmSunday: false,
     },
+    specialEventIdentifiers: [],
   };
 
   new AddEditEventModal(
@@ -514,6 +683,7 @@ function openEventModal(
     isEditing ? 'Edit event' : 'Add event',
     newEvent,
     plugin.settings.calendars,
+    plugin.settings.specialEventIdentifiers,
     async (updatedEvent) => {
       if (isEditing) {
         const index = plugin.settings.events.indexOf(event!);

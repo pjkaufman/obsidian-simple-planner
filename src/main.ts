@@ -4,12 +4,14 @@ import {SimplePlannerSettingTab} from './settings';
 import {getRecurringEventsForDay, getWeeklyMonthlyYearlyEventsForDateRange} from './dates';
 import {WeeklyMonthlyYearlyEventCreateModal} from './ui/modals/weekly-monthly-yearly-event-create-modal';
 import {CreateEventsForDateRange} from './ui/modals/create-events-for-date-range-modal';
+import {generateMarkStyles} from './mark-styles';
 
 export default class SimplePlanner extends Plugin {
   settings: SimplePlannerSettings;
   private foldersVerifiedToExist: string[] = [];
   private eventRefs: EventRef[] = [];
   private datesToCreateFilesFor: string[] = [];
+  private dynamicStyleElement: HTMLStyleElement;
 
   async onload() {
     await this.loadSettings();
@@ -19,6 +21,9 @@ export default class SimplePlanner extends Plugin {
     this.addEvents();
 
     this.addSettingTab(new SimplePlannerSettingTab(this.app, this));
+
+    this.app.workspace.onLayoutReady(() => this.refreshMarkStyles());
+    this.register(() => this.dynamicStyleElement?.remove());
   }
 
   onunload() {
@@ -115,10 +120,39 @@ export default class SimplePlanner extends Plugin {
 
   async loadSettings() {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    this.settings.specialEventIdentifiers = Array.isArray(this.settings.specialEventIdentifiers) ?
+      this.settings.specialEventIdentifiers : [];
+    this.settings.specialEventStyles = Array.isArray(this.settings.specialEventStyles) ?
+      this.settings.specialEventStyles : [];
+    this.settings.events = Array.isArray(this.settings.events) ? this.settings.events : [];
+    this.settings.calendars = Array.isArray(this.settings.calendars) ? this.settings.calendars : [];
+    for (const event of this.settings.events) {
+      event.specialEventIdentifiers = Array.isArray(event.specialEventIdentifiers) ?
+        event.specialEventIdentifiers : [];
+    }
+    for (const style of this.settings.specialEventStyles) {
+      style.calendars = Array.isArray(style.calendars) ? style.calendars : [];
+      style.identifiers = Array.isArray(style.identifiers) ? style.identifiers : [];
+    }
   }
 
   async saveSettings() {
     await this.saveData(this.settings);
+  }
+
+  refreshMarkStyles(): void {
+    const css = generateMarkStyles(
+        this.settings.calendars,
+        this.settings.specialEventStyles,
+    );
+
+    if (!this.dynamicStyleElement) {
+      this.dynamicStyleElement = document.createElement('style');
+      this.dynamicStyleElement.id = 'simple-planner-dynamic-mark-styles';
+      document.head.appendChild(this.dynamicStyleElement);
+    }
+
+    this.dynamicStyleElement.textContent = css;
   }
 
   private createFilesWithEvents(startDate: string, eventsOnDays: string[] | string[][]) {

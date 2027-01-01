@@ -113,6 +113,28 @@ const getCalendarEventToStringTestCases: calendarEventToStringTestCase[] = [
     },
     expectedString: `- [ ] <mark class="personal">An event</mark>`,
   },
+  {
+    name: 'Special event identifiers are emitted as additional mark classes',
+    event: {
+      name: 'An event',
+      description: '',
+      calendar: 'personal|work',
+      specialEventIdentifiers: ['important', 'leading.dot'],
+      isTask: false,
+      occurrenceInfo: {
+        time: undefined,
+        months: [],
+        day: 0,
+        daysOfWeek: [],
+        weeks: [],
+        isEaster: false,
+        isElectionDay: false,
+        isGoodFriday: false,
+        isPalmSunday: false,
+      },
+    },
+    expectedString: `- <mark class="personal work important">An event</mark>`,
+  },
 ];
 
 describe('Convert Event to String', () => {

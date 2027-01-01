@@ -22,6 +22,7 @@ export class AddEditEventModal extends Modal {
     public title: string,
     public event: CalendarEvent,
     public calendars: Calendar[],
+    public specialEventIdentifiers: string[],
     private saveCallback: (event: CalendarEvent) => void,
   ) {
     super(app);
@@ -43,6 +44,7 @@ export class AddEditEventModal extends Modal {
 
     this.renderBasicSettings(contentEl);
     this.renderCalendarSettings(contentEl);
+    this.renderSpecialEventIdentifiers(contentEl);
 
     this.occurrenceContainer = contentEl.createDiv();
     this.renderOccurrenceContent();
@@ -138,6 +140,36 @@ export class AddEditEventModal extends Modal {
         }
 
         this.workingEvent.calendar = [...selected].join('|');
+      });
+    }
+  }
+
+  private renderSpecialEventIdentifiers(container: HTMLElement) {
+    if (this.specialEventIdentifiers.length === 0) return;
+
+    const section = this.renderSection(container, 'Special event identifiers');
+    section.createEl('p', {
+      text: 'Add identifiers that participate in special color combinations.',
+      cls: 'setting-item-description',
+    });
+
+    const selected = new Set(this.workingEvent.specialEventIdentifiers ?? []);
+    const grid = section.createDiv('form-checkbox-grid');
+
+    for (const identifier of this.specialEventIdentifiers) {
+      const label = grid.createEl('label', {cls: 'form-checkbox-option'});
+      const checkbox = label.createEl('input', {attr: {type: 'checkbox'}});
+      checkbox.checked = selected.has(identifier);
+      label.createSpan({text: identifier});
+
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) {
+          selected.add(identifier);
+        } else {
+          selected.delete(identifier);
+        }
+
+        this.workingEvent.specialEventIdentifiers = [...selected];
       });
     }
   }
