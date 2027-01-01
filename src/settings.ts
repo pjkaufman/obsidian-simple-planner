@@ -3,7 +3,6 @@ import {
   App,
   Notice,
   PluginSettingTab,
-  Setting,
   SettingDefinitionItem,
   SettingDefinitionPage,
   SettingPage,
@@ -29,6 +28,7 @@ export class SimplePlannerSettingTab extends PluginSettingTab {
   plugin: SimplePlanner;
 
   eventSearchTerm = '';
+  eventStatusFilter: 'all' | 'enabled' | 'disabled' = 'all';
 
   // null means all calendars.
   // Otherwise, this contains the selected calendar's array index.
@@ -476,6 +476,63 @@ class EventSettingsPage extends SettingPage {
 
     updateFilterButtons();
 
+    const statusControlSection = searchSection.createDiv({
+      cls: 'setting-group-search-control',
+    });
+    statusControlSection.createEl('span', {
+      text: 'Event status',
+      cls: 'setting-item-name',
+    });
+    const statusFilters = statusControlSection.createDiv({
+      cls: 'setting-group-filters',
+    });
+    const statusFilterButtons: {
+      status: 'all' | 'enabled' | 'disabled';
+      element: HTMLElement;
+    }[] = [];
+
+    const updateStatusFilterButtons = () => {
+      for (const filter of statusFilterButtons) {
+        filter.element.toggleClass(
+            'is-active',
+            filter.status === this.settingsTab.eventStatusFilter,
+        );
+      }
+    };
+
+    const createStatusFilter = (
+        name: string,
+        status: 'all' | 'enabled' | 'disabled',
+    ) => {
+      const button = statusFilters.createDiv({
+        cls: 'setting-group-filter',
+        text: name,
+      });
+
+      button.setAttribute('tabindex', '0');
+      button.setAttribute('role', 'button');
+      statusFilterButtons.push({status, element: button});
+
+      const selectFilter = () => {
+        this.settingsTab.eventStatusFilter = status;
+        updateStatusFilterButtons();
+        renderEvents();
+      };
+
+      button.addEventListener('click', selectFilter);
+      button.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectFilter();
+        }
+      });
+    };
+
+    createStatusFilter('All statuses', 'all');
+    createStatusFilter('Enabled', 'enabled');
+    createStatusFilter('Disabled', 'disabled');
+    updateStatusFilterButtons();
+
     // -------------------------------------------------------------------------
     // Add event button
     // -------------------------------------------------------------------------
@@ -537,6 +594,14 @@ class EventSettingsPage extends SettingPage {
               return false;
             }
 
+            const isDisabled = event.disabled === true;
+            if (
+              (this.settingsTab.eventStatusFilter === 'enabled' && isDisabled) ||
+              (this.settingsTab.eventStatusFilter === 'disabled' && !isDisabled)
+            ) {
+              return false;
+            }
+
             // Case-insensitive name and description search.
             const name = (event.name ?? '').toLowerCase();
             const description = (event.description ?? '').toLowerCase();
@@ -573,15 +638,24 @@ class EventSettingsPage extends SettingPage {
             tabindex: '-1',
           },
         });
+        if (event.disabled === true) {
+          item.addClass('is-disabled');
+        }
 
         const info = item.createDiv({
           cls: 'setting-item-info',
         });
 
-        info.createDiv({
+        const eventName = info.createDiv({
           cls: 'setting-item-name',
           text: `${event.name || 'Unnamed event'}${calendarName}`,
         });
+        if (event.disabled === true) {
+          eventName.createSpan({
+            cls: 'event-status-badge',
+            text: 'Disabled',
+          });
+        }
 
         info.createDiv({
           cls: 'setting-item-description',

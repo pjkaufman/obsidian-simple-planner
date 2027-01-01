@@ -8,6 +8,8 @@ There are a list of calendars and events that exist. Each event must be attached
 
 Calendar colors are applied automatically to generated `mark` elements. Use the **Special Event Types** settings page to define identifier class names, assign them to events, and configure color combinations that override calendar colors. When multiple combinations match, the one with the most class tokens takes precedence; settings order breaks ties.
 
+Events can be disabled from their add/edit dialog. Disabled events are hidden from generated planner output but remain visible in the Events settings page by default, where the status filter can show all, enabled, or disabled events.
+
 The plugin exposes several methods that can be used via Templater or elsewhere to get events for a specific day or date range.
 
 ``` TypeScript

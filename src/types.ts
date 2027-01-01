@@ -5,6 +5,7 @@ export type CalendarEvent = {
   description: string | undefined,
   calendar: string,
   specialEventIdentifiers?: string[],
+  disabled?: boolean,
   occurrenceInfo: OccurrenceInfo,
   isTask: boolean,
 };
