@@ -413,6 +413,11 @@ class EventSettingsPage extends SettingPage {
       cls: 'setting-group-search-control',
     });
 
+    controlSection.createEl('span', {
+      text: 'Calendars',
+      cls: 'setting-item-name',
+    });
+
     const filters = controlSection.createDiv({
       cls: 'setting-group-filters',
     });
