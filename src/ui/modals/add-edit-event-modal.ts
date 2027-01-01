@@ -16,6 +16,7 @@ export class AddEditEventModal extends Modal {
   private workingEvent: CalendarEvent;
   private eventType: EventType = 'event';
   private occurrenceContainer: HTMLElement;
+  private eventNameInput: HTMLInputElement;
 
   constructor(
       app: App,
@@ -49,7 +50,7 @@ export class AddEditEventModal extends Modal {
     this.occurrenceContainer = contentEl.createDiv();
     this.renderOccurrenceContent();
     this.renderActions(contentEl);
-    this.contentEl.querySelector<HTMLInputElement>('input')?.focus();
+    this.eventNameInput.focus();
   }
 
   private renderSection(container: HTMLElement, title: string): HTMLElement {
@@ -66,6 +67,7 @@ export class AddEditEventModal extends Modal {
         .setName('Event Name')
         .setDesc('The name of your event.')
         .addText((text) => {
+          this.eventNameInput = text.inputEl;
           text.setPlaceholder('Enter event name')
               .setValue(this.workingEvent.name)
               .onChange((value) => {
